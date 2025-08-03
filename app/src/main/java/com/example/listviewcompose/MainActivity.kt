@@ -1,55 +1,72 @@
 package com.example.listviewcompose
 
-import android.media.Image
 import android.os.Bundle
-import android.provider.Contacts.People
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Row
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.safeGestures
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.core.app.Person
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.listviewcompose.ui.theme.ListViewComposeTheme
-import java.util.jar.Attributes.Name
 
-data class person( val name: String)
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String
+)
+
 class MainActivity : ComponentActivity() {
+    private val userViewModel by viewModels<UserViewModel>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AppNavigator()
+            AppScreen(userViewModel)
+
         }
     }
 }
 
 @Composable
-fun AppNavigator() {
+fun AppScreen(viewModel: UserViewModel) {
+    var currentScreen by remember { mutableStateOf("form") }
+
+    when (currentScreen) {
+        "form" -> UserFormScreen(
+            viewModel = viewModel,
+            onSubmit = { currentScreen = "list" }
+        )
+        "list" -> UserListScreen(
+            viewModel = viewModel,
+            onFabClick = { currentScreen = "form" }
+        )
+    }
+}
+
+/*
+@Composable
+fun AppNavigator(
+    viewModel: UserViewModel) {
     val navController = rememberNavController()
     NavHost(navController, startDestination = "form") {
         composable("form") {
-            UserFormScreen(navController)
+            UserFormScreen(navController, viewModel)
         }
         composable("list") {
-            UserListScreen(navController)
+            UserListScreen(navController, viewModel)
         }
     }
 }
+*/
 
 
 
